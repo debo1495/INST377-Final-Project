@@ -81,7 +81,7 @@ and does not guarantee whether an area is safe or dangerous.
 
 ## Developer Manual
 
-[View Developer Manual](#developer-manual)
+[View Developer Manual](docs/developer-manual.md)
 
 Developer documentation, installation instructions,
 API endpoints, testing procedures, known bugs, and
