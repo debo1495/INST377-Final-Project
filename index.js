@@ -1,82 +1,133 @@
 const express = require('express');
 const bodyParser = require('body-parser');
-const supabaseClient = require('@supabase/supabase-js');
-const { isValidStateAbbreviation } = require('usa-state-validator');
-const dotenv = require('dotenv');
+const { createClient } = require('@supabase/supabase-js');
+require('dotenv').config();
 
 const app = express();
-const port = 3000;
-dotenv.config();
+const port = process.env.PORT || 3000;
 
 app.use(bodyParser.json());
 app.use(express.static(__dirname + '/public'));
 
-// Initialize Supabase Client
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_KEY;
-const supabase = supabaseClient.createClient(supabaseUrl, supabaseKey);
+// Supabase connection
+const supabase = createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_KEY
+);
 
-app.get('/', (req, res) => {
-  res.sendFile('public/Customers.html', { root: __dirname });
+// External crime data API
+const crimeUrl = 'https://data.princegeorgescountymd.gov/resource/xjru-idbe.json';
+
+const cities = [
+    'College Park',
+    'Greenbelt',
+    'Hyattsville',
+    'Riverdale Park',
+    'Laurel',
+    'Bowie'
+];
+
+// GET crime data from external API
+app.get('/api/crimes', async (req, res) => {
+    try {
+        const days = Number(req.query.days || 30);
+
+        if (![7, 30].includes(days)) {
+            return res.status(400).json({
+                message: 'Days must be 7 or 30'
+            });
+        }
+
+        const cutoff = new Date();
+        cutoff.setUTCDate(cutoff.getUTCDate() - days);
+
+        const url = new URL(crimeUrl);
+
+        url.searchParams.set(
+            '$where',
+            `date >= '${cutoff.toISOString().slice(0, 19)}'`
+        );
+
+        url.searchParams.set('$order', 'date DESC');
+        url.searchParams.set('$limit', '5000');
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error('Crime API request failed');
+        }
+
+        const data = await response.json();
+        res.json(data);
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(502).json({
+            message: 'Unable to retrieve crime data'
+        });
+    }
 });
 
-app.get('/customers', async (req, res) => {
-  console.log('Attempting to get all Customers');
+// GET saved locations from Supabase
+app.get('/api/locations', async (req, res) => {
+    try {
+        const { data, error } = await supabase
+            .from('saved_locations')
+            .select('*')
+            .order('created_at', { ascending: false });
 
-  const { data, error } = await supabase.from('customer').select();
+        if (error) throw error;
 
-  if (error) {
-    console.log(`Error: ${JSON.stringify(error)}`);
-    res.statusCode = 500;
-    res.json({
-      message: 'An error occurred when attempting to retrieve your data',
+        res.json(data);
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            message: 'Unable to retrieve locations'
+        });
+    }
+});
+
+// POST save a location to Supabase
+app.post('/api/locations', async (req, res) => {
+    try {
+        const { location } = req.body;
+
+        if (!cities.includes(location)) {
+            return res.status(400).json({
+                message: 'Please select a valid location'
+            });
+        }
+
+        const { data, error } = await supabase
+            .from('saved_locations')
+            .upsert(
+                { location: location },
+                { onConflict: 'location' }
+            )
+            .select()
+            .single();
+
+        if (error) throw error;
+
+        res.status(200).json(data);
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            message: 'Unable to save location'
+        });
+    }
+});
+
+// Start server locally
+if (require.main === module && !process.env.VERCEL) {
+    app.listen(port, () => {
+        console.log(`Server running on port ${port}`);
     });
-  } else {
-    console.log(`Recieved Data: ${JSON.stringify(data)}`);
-    res.json(data);
-  }
-});
+}
 
-app.post('/customer', async (req, res) => {
-  console.log('Attempting to add Customer');
-  console.log(`Request: ${JSON.stringify(req.body)}`);
-
-  const firstName = req.body.firstName;
-  const lastName = req.body.lastName;
-  const state = req.body.state;
-
-  if (!isValidStateAbbreviation(state)) {
-    console.log(`State: ${state} is Invalid`);
-    res.statusCode = 400;
-    res.json({
-      message: `${state} is not a valid 2 Letter Abbreviation for a state`,
-    });
-    return;
-  }
-
-  const { data, error } = await supabase
-    .from('customer')
-    .insert([
-      {
-        customer_first_name: firstName,
-        customer_last_name: lastName,
-        customer_state: state,
-      },
-    ])
-    .select();
-
-  if (error) {
-    console.log(`Error: ${JSON.stringify(error)}`);
-    res.statusCode = 500;
-    res.json({
-      message: 'An error occurred when attempting to save your data',
-    });
-  } else {
-    console.log(`Saved Data: ${JSON.stringify(data)}`);
-    res.json(data);
-  }
-});
-
-app.listen(port, () => {
-  console.log(`App is available on port: ${port}`);
-});
+module.exports = app;
