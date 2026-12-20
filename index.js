@@ -9,13 +9,13 @@ const port = process.env.PORT || 3000;
 app.use(bodyParser.json());
 app.use(express.static(__dirname + '/public'));
 
-// Supabase connection
+
 const supabase = createClient(
     process.env.SUPABASE_URL,
     process.env.SUPABASE_KEY
 );
 
-// External crime data API
+
 const crimeUrl = 'https://data.princegeorgescountymd.gov/resource/xjru-idbe.json';
 
 const cities = [
@@ -27,7 +27,7 @@ const cities = [
     'Bowie'
 ];
 
-// GET crime data from external API
+
 app.get('/api/crimes', async (req, res) => {
     try {
         const days = Number(req.query.days || 30);
@@ -69,7 +69,7 @@ app.get('/api/crimes', async (req, res) => {
     }
 });
 
-// GET saved locations from Supabase
+
 app.get('/api/locations', async (req, res) => {
     try {
         const { data, error } = await supabase
@@ -90,7 +90,7 @@ app.get('/api/locations', async (req, res) => {
     }
 });
 
-// POST save a location to Supabase
+
 app.post('/api/locations', async (req, res) => {
     try {
         const { location } = req.body;
@@ -123,7 +123,7 @@ app.post('/api/locations', async (req, res) => {
     }
 });
 
-// Start server locally
+
 if (require.main === module && !process.env.VERCEL) {
     app.listen(port, () => {
         console.log(`Server running on port ${port}`);
