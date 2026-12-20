@@ -83,9 +83,7 @@ and does not guarantee whether an area is safe or dangerous.
 
 [View Developer Manual](docs/developer-manual.md)
 
-Developer documentation, installation instructions,
-API endpoints, testing procedures, known bugs, and
-future development plans will be completed as part
-of backend integration.
+## Live Website
 
+https://saferoute-pearl-five.vercel.app
 
