@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeRoute | Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Leaflet Library -->
+    <link rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <script defer
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+
+    <!-- Chart.js Library -->
+    <script defer
+        src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js">
+    </script>
+
+    <script defer src="script.js"></script>
+</head>
+
+<body>
+
+    <header>
+        <nav class="navbar">
+            <a class="logo" href="index.html">
+                Safe<span>Route</span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="dashboard.html" class="active">Dashboard</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="dashboard">
+
+        <section class="page-header">
+            <h1>Crime Activity Dashboard</h1>
+            <p>
+                Explore reported crime activity around College Park.
+            </p>
+        </section>
+
+        <!-- Search and Filters -->
+
+        <section class="info-card">
+            <h2>Search an Area</h2>
+
+            <form id="search-form">
+
+                <label for="location">Location</label>
+                <input type="text"
+                    id="location"
+                    placeholder="Enter a location or street"
+                    value="College Park"
+                    required>
+
+                <label for="time-filter">Time of Day</label>
+                <select id="time-filter">
+                    <option value="all">All Times</option>
+                    <option value="morning">Morning</option>
+                    <option value="afternoon">Afternoon</option>
+                    <option value="evening">Evening</option>
+                    <option value="night">Night</option>
+                </select>
+
+                <label for="date-filter">Date Range</label>
+                <select id="date-filter">
+                    <option value="7">Last 7 Days</option>
+                    <option value="30" selected>Last 30 Days</option>
+                    <option value="90">Last 90 Days</option>
+                </select>
+
+                <button type="submit" class="btn">
+                    Search Incidents
+                </button>
+
+                <button type="button" id="save-location" class="btn">
+                    Save Location
+                </button>
+
+            </form>
+
+            <p id="status-message" role="status"></p>
+        </section>
+
+        <!-- Crime Activity Indicator -->
+
+        <section class="stats-grid">
+
+            <article class="info-card">
+                <h3>Reported Incidents</h3>
+                <h2 id="incident-count">--</h2>
+            </article>
+
+            <article class="info-card">
+                <h3>Activity Level</h3>
+                <h2 id="activity-level">Not Calculated</h2>
+            </article>
+
+            <article class="info-card">
+                <h3>Most Reported Crime</h3>
+                <h2 id="common-crime">--</h2>
+            </article>
+
+        </section>
+
+        <!-- Interactive Map -->
+
+        <section class="info-card">
+            <h2>Interactive Crime Map</h2>
+
+            <div id="map" style="height: 450px;"></div>
+
+            <p>
+                Map markers represent reported crime incidents.
+            </p>
+        </section>
+
+        <!-- Crime Trends Chart -->
+
+        <section class="info-card">
+            <h2>Crime Trends Over Time</h2>
+
+            <canvas id="crime-chart"></canvas>
+        </section>
+
+        <!-- Recent Reports -->
+
+        <section class="info-card">
+            <h2>Recent Crime Reports</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Crime Type</th>
+                            <th>Date</th>
+                            <th>Location</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="crime-table">
+                        <tr>
+                            <td colspan="3">
+                                Search an area to view reports.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Saved Locations -->
+
+        <section class="info-card">
+            <h2>Saved Locations</h2>
+
+            <ul id="saved-locations">
+                <li>Saved locations will appear here.</li>
+            </ul>
+        </section>
+
+        <!-- Activity Explanation -->
+
+        <section class="info-card">
+            <h2>Understanding Your Activity Level</h2>
+
+            <p id="score-explanation">
+                Activity levels summarize reported incidents
+                within the selected search criteria.
+            </p>
+
+            <p>
+                Activity levels are not predictions of future
+                crime or guarantees of personal safety.
+            </p>
+        </section>
+
+        <!-- Help Section -->
+
+        <section class="info-card">
+            <h2>How to Use SafeRoute</h2>
+
+            <ol>
+                <li>Enter a location around College Park.</li>
+                <li>Select your preferred time of day.</li>
+                <li>Choose a date range.</li>
+                <li>Click Search Incidents.</li>
+                <li>Review the map, charts, and activity level.</li>
+                <li>Save locations for future reference.</li>
+            </ol>
+        </section>
+
+        <section class="disclaimer">
+            <h2>Safety Disclaimer</h2>
+
+            <p>
+                SafeRoute provides historical reported crime
+                information for informational purposes only.
+                Crime data may be incomplete and does not
+                guarantee personal safety.
+            </p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>SafeRoute | University of Maryland | INST377</p>
+        <p>Developed by Darren Esangbedo and Raymond Tran</p>
+    </footer>
+
+</body>
+</html>
+
