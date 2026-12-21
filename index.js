@@ -25,9 +25,19 @@ const cities = [
     'Bowie'
 ];
 
+const coordinates = {
+    'College Park': [38.997, -76.928],
+    'Greenbelt': [39.003, -76.881],
+    'Hyattsville': [38.957, -76.951],
+    'Riverdale Park': [38.963, -76.930],
+    'Laurel': [39.096, -76.860],
+    'Bowie': [38.965, -76.744]
+};
+
 app.get(['/api/crimes', '/api/incidents'], async (req, res) => {
     try {
         const days = Number(req.query.days || 30);
+        const location = String(req.query.location || '').trim();
 
         if (![7, 30, 90].includes(days)) {
             return res.status(400).json({
@@ -40,11 +50,25 @@ app.get(['/api/crimes', '/api/incidents'], async (req, res) => {
 
         const url = new URL(crimeUrl);
 
-        url.searchParams.set(
-            '$where',
-            `date >= '${cutoff.toISOString().slice(0, 19)}'`
-        );
+        let filter = `date >= '${cutoff.toISOString().slice(0, 19)}'`;
 
+        if (location) {
+            const city = cities.find(
+                name => name.toLowerCase() === location.toLowerCase()
+            );
+
+            if (!city) {
+                return res.status(400).json({
+                    message: 'Please select a valid location'
+                });
+            }
+
+            const [lat, lon] = coordinates[city];
+
+            filter += ` AND within_circle(geo_reference_, ${lat}, ${lon}, 4828)`;
+        }
+
+        url.searchParams.set('$where', filter);
         url.searchParams.set('$order', 'date DESC');
         url.searchParams.set('$limit', '5000');
 
@@ -93,9 +117,13 @@ app.get('/api/locations', async (req, res) => {
 
 app.post('/api/locations', async (req, res) => {
     try {
-        const { location } = req.body;
+        const location = String(req.body.location || '').trim();
 
-        if (!cities.includes(location)) {
+        const city = cities.find(
+            name => name.toLowerCase() === location.toLowerCase()
+        );
+
+        if (!city) {
             return res.status(400).json({
                 message: 'Please select a valid location'
             });
@@ -104,7 +132,7 @@ app.post('/api/locations', async (req, res) => {
         const { data, error } = await supabase
             .from('saved_locations')
             .upsert(
-                { location: location },
+                { location: city },
                 { onConflict: 'location' }
             )
             .select()
