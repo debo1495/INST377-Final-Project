@@ -9,12 +9,10 @@ const port = process.env.PORT || 3000;
 app.use(bodyParser.json());
 app.use(express.static(__dirname + '/public'));
 
-
 const supabase = createClient(
     process.env.SUPABASE_URL,
     process.env.SUPABASE_KEY
 );
-
 
 const crimeUrl = 'https://data.princegeorgescountymd.gov/resource/xjru-idbe.json';
 
@@ -27,14 +25,13 @@ const cities = [
     'Bowie'
 ];
 
-
-app.get('/api/crimes', async (req, res) => {
+app.get(['/api/crimes', '/api/incidents'], async (req, res) => {
     try {
         const days = Number(req.query.days || 30);
 
-        if (![7, 30].includes(days)) {
+        if (![7, 30, 90].includes(days)) {
             return res.status(400).json({
-                message: 'Days must be 7 or 30'
+                message: 'Days must be 7, 30 or 90'
             });
         }
 
@@ -58,7 +55,12 @@ app.get('/api/crimes', async (req, res) => {
         }
 
         const data = await response.json();
-        res.json(data);
+
+        res.json(data.map(incident => ({
+            ...incident,
+            type: incident.clearance_code_inc_type,
+            location: incident.street_address
+        })));
 
     } catch (error) {
         console.error(error);
@@ -68,7 +70,6 @@ app.get('/api/crimes', async (req, res) => {
         });
     }
 });
-
 
 app.get('/api/locations', async (req, res) => {
     try {
@@ -89,7 +90,6 @@ app.get('/api/locations', async (req, res) => {
         });
     }
 });
-
 
 app.post('/api/locations', async (req, res) => {
     try {
@@ -122,7 +122,6 @@ app.post('/api/locations', async (req, res) => {
         });
     }
 });
-
 
 if (require.main === module && !process.env.VERCEL) {
     app.listen(port, () => {
